@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notepad and Markdown Editor by Aeonfree</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <div id="menubar">
+    <button id="sidebar-toggle-btn" type="button" aria-label="Toggle sidebar">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="menu-item" id="m-file">File
+      <ul class="menu-dropdown">
+        <li data-action="new-note">New Note <span class="shortcut">Ctrl+N</span></li>
+        <li data-action="new-folder">New Folder <span class="shortcut">Ctrl+Shift+N</span></li>
+        <li class="sep"></li>
+        <li data-action="save">Save <span class="shortcut">Ctrl+S</span></li>
+        <li data-action="save-all">Save All <span class="shortcut">Ctrl+Shift+S</span></li>
+        <li data-action="export-selected" id="export-selected-menu">Export As .txt <span class="shortcut">Ctrl+Shift+E</span></li>
+        <li class="sep"></li>
+        <li data-action="close-tab">Close Tab <span class="shortcut">Ctrl+W</span></li>
+        <li data-action="open-about">About <span class="shortcut">Info</span></li>
+      </ul>
+    </div>
+    <div class="menu-item" id="m-edit">Edit
+      <ul class="menu-dropdown">
+        <li data-action="undo">Undo <span class="shortcut">Ctrl+Z</span></li>
+        <li data-action="redo">Redo <span class="shortcut">Ctrl+Shift+Z</span></li>
+        <li class="sep"></li>
+        <li data-action="select-all">Select All <span class="shortcut">Ctrl+A</span></li>
+        <li data-action="duplicate">Duplicate Line <span class="shortcut">Ctrl+D</span></li>
+        <li class="sep"></li>
+        <li data-action="open-theme-editor">Custom Theme <span class="shortcut">Palette</span></li>
+        <li class="sep"></li>
+        <li data-action="toggle-word-wrap">Toggle Word Wrap <span class="shortcut">Ctrl+Shift+W</span></li>
+      </ul>
+    </div>
+    <div class="menu-item" id="m-view">View
+      <ul class="menu-dropdown">
+        <li data-action="toggle-sidebar">Toggle Sidebar <span class="shortcut">Ctrl+B</span></li>
+        <li data-action="toggle-linenums">Toggle Line Numbers <span class="shortcut">Ctrl+Shift+L</span></li>
+        <li class="sep"></li>
+        <li data-action="font-bigger">Increase Font <span class="shortcut">Ctrl++</span></li>
+        <li data-action="font-smaller">Decrease Font <span class="shortcut">Ctrl+-</span></li>
+        <li data-action="font-reset">Reset Font <span class="shortcut">Ctrl+0</span></li>
+      </ul>
+    </div>
+      <button class="menu-link" id="m-about" type="button">About</button>
+      <div id="menubar-title-wrap">
+        <span id="menubar-title">Notepad and Markdown Editor by Aeonfree</span>
+        <button class="icon-btn" id="rename-active-note" type="button" title="Rename File">
+          <span class="icon-mask" style="--icon:url('assets/icons/pencil.svg')"></span>
+        </button>
+      </div>
+      <div id="menubar-actions">
+        <button class="status-toggle" id="markdown-toggle" type="button">Show Result</button>
+        <select id="theme-select">
+          <option value="">VS Dark</option>
+          <option value="monokai">Monokai</option>
+          <option value="solarized">Solarized Dark</option>
+          <option value="dracula">Dracula</option>
+          <option value="nord">Nord</option>
+          <option value="light">Light</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+  </div>
+
+  <div id="main">
+    <div id="sidebar">
+      <a id="sidebar-brand" href="https://aeonfree.com" target="_blank" rel="noopener noreferrer"><span class="brand-name">aeonfree</span><span class="brand-prefix">/notes</span></a>
+      <div id="sidebar-header">
+        <input id="sidebar-search" type="text" placeholder="Search notes...">
+        <button class="icon-btn" id="btn-new-folder" title="New Folder">
+          <span class="icon-mask" style="--icon:url('assets/icons/folder.svg')"></span>
+        </button>
+        <button class="icon-btn" id="btn-new-note" title="New Note">
+          <span class="icon-mask" style="--icon:url('assets/icons/note.svg')"></span>
+        </button>
+      </div>
+      <div id="sidebar-tree"></div>
+      
+    </div>
+
+    <div id="resize-handle"></div>
+
+    <div id="editor-area">
+      <div id="tabs-header">
+        <div id="tabs-bar"></div>
+        <button class="icon-btn" id="btn-tabs-new-note" title="New Note">
+          <span class="icon-mask" style="--icon:url('assets/icons/plus.svg')"></span>
+        </button>
+        <div id="tabs-spacer"></div>
+      </div>
+      <div id="editor-wrapper">
+        <div id="line-numbers"></div>
+        <div id="editor-stack">
+          <pre id="highlight-layer" aria-hidden="true"><code id="highlight-content"></code></pre>
+          <textarea id="editor" spellcheck="false" placeholder="Start typing..."></textarea>
+        </div>
+        <div id="markdown-preview" aria-label="Markdown preview"></div>
+        <div id="empty-state" style="display:none">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <p>No note open</p>
+          <small>Select a note or create a new one</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="statusbar">
+    <span class="status-item" id="st-pos">Ln 1, Col 1</span>
+    <span class="status-sep">|</span>
+    <span class="status-item" id="st-words">0 words</span>
+    <span class="status-sep">|</span>
+      <span class="status-item" id="st-chars">0 chars</span>
+      <span class="status-sep">|</span>
+      <span class="status-item" id="st-lines">1 line</span>
+      <span class="status-item" id="status-lang">Plain Text</span>
+      <div id="lang-picker">
+      <div class="lang-opt active" data-lang="Plain Text">Plain Text</div>
+      <div class="lang-opt" data-lang="JavaScript">JavaScript</div>
+      <div class="lang-opt" data-lang="TypeScript">TypeScript</div>
+      <div class="lang-opt" data-lang="Python">Python</div>
+      <div class="lang-opt" data-lang="HTML">HTML</div>
+      <div class="lang-opt" data-lang="CSS">CSS</div>
+      <div class="lang-opt" data-lang="JSON">JSON</div>
+      <div class="lang-opt" data-lang="Markdown">Markdown</div>
+      <div class="lang-opt" data-lang="Bash">Bash</div>
+      <div class="lang-opt" data-lang="SQL">SQL</div>
+      <div class="lang-opt" data-lang="Go">Go</div>
+      <div class="lang-opt" data-lang="Rust">Rust</div>
+      <div class="lang-opt" data-lang="C++">C++</div>
+      <div class="lang-opt" data-lang="Java">Java</div>
+      <div class="lang-opt" data-lang="Ruby">Ruby</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-title">New Folder</h3>
+    <input id="modal-input" type="text" placeholder="Name...">
+    <div class="modal-btns">
+      <button class="btn btn-ghost" id="modal-cancel">Cancel</button>
+      <button class="btn btn-primary" id="modal-ok">Create</button>
+    </div>
+  </div>
+</div>
+
+  <div class="modal-overlay" id="about-overlay">
+    <div class="modal modal-info">
+      <div class="about-window">
+        <div class="about-titlebar">
+          <span>About Notepad</span>
+        </div>
+        <div class="about-lines">
+          <p>Notepad and Markdown Editor by Aeonfree</p>
+          <p>Version 1.0.0</p>
+          <p>&nbsp;</p>
+          <p>Local-first writing and code notes</p>
+          <p>Folders, tabs, markdown preview, custom themes</p>
+          <p>Drag and drop text and markdown file import</p>
+          <p>&nbsp;</p>
+          <p><a href="https://aeonfree.com" target="_blank" rel="noopener noreferrer">https://aeonfree.com</a></p>
+        </div>
+        <div class="modal-btns about-actions">
+          <button class="btn btn-ghost" id="about-close">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<div class="modal-overlay" id="confirm-overlay">
+  <div class="modal modal-confirm">
+    <h3 id="confirm-title">Delete</h3>
+    <p id="confirm-text"></p>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" id="confirm-no">No</button>
+      <button class="btn btn-primary" id="confirm-yes">Yes</button>
+    </div>
+  </div>
+</div>
+
+<div id="sidebar-context-menu">
+  <button type="button" data-context-action="new-note">New File</button>
+  <button type="button" data-context-action="new-folder">New Folder</button>
+  <button type="button" data-context-action="rename">Rename</button>
+  <button type="button" data-context-action="delete">Delete</button>
+</div>
+
+<div class="modal-overlay" id="theme-overlay">
+  <div class="modal modal-theme">
+    <h3>Create Your Own Theme</h3>
+    <div class="theme-grid">
+      <label><span>Background</span><input type="color" id="theme-bg"></label>
+      <label><span>Panel</span><input type="color" id="theme-bg2"></label>
+      <label><span>Panel Alt</span><input type="color" id="theme-bg3"></label>
+      <label><span>Hover</span><input type="color" id="theme-bg4"></label>
+      <label><span>Border</span><input type="color" id="theme-border"></label>
+      <label><span>Text</span><input type="color" id="theme-text"></label>
+      <label><span>Muted Text</span><input type="color" id="theme-text2"></label>
+      <label><span>Dim Text</span><input type="color" id="theme-text3"></label>
+      <label><span>Accent</span><input type="color" id="theme-accent"></label>
+      <label><span>Accent Alt</span><input type="color" id="theme-accent2"></label>
+      <label><span>String</span><input type="color" id="theme-accent3"></label>
+      <label><span>Comment</span><input type="color" id="theme-green"></label>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" id="theme-reset">Reset</button>
+      <button class="btn btn-ghost" id="theme-cancel">Cancel</button>
+      <button class="btn btn-primary" id="theme-save">Save Theme</button>
+    </div>
+  </div>
+</div>
+
+<div id="drop-overlay">
+  <div id="drop-card">
+    <strong>Drop text or markdown files here</strong>
+    <span>Import .txt, .md, .json, .js, .ts, .html, .css, .py, .sql and similar text files.</span>
+  </div>
+</div>
+<script>
+window.Prism = window.Prism || {};
+window.Prism.manual = true;
+</script>
+<script src="lib/prism/prism.js"></script>
+<script src="lib/marked/marked.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
